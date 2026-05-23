@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biljart Scorebord</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .scoreboard-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .player-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #8B5A2B 0%, #A97142 100%);
+        }
+        
+        .center-panel {
+            width: 400px;
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d5a3d 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            position: relative;
+            border-left: 3px solid #ffd700;
+            border-right: 3px solid #ffd700;
+        }
+        
+        .fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #2d5a3d;
+            border: 2px solid white;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .fullscreen-btn:hover {
+            background: #1a4d2e;
+        }
+        
+        .billiard-balls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .ball {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #333, #000);
+            box-shadow: inset -2px -2px 4px rgba(0,0,0,0.5), 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .ball-red {
+            background: radial-gradient(circle at 30% 30%, #ff4444, #cc0000);
+        }
+        
+        .ball-white {
+            background: radial-gradient(circle at 30% 30%, #ffffff, #f5f5f5);
+        }
+        
+        .score-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #A97142;
+            hover:background: #b8825c;
+            border: 3px solid #5e3716;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: black;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .score-button:hover {
+            background: #b8825c;
+            transform: scale(1.02);
+        }
+        
+        .score-button:active {
+            transform: scale(0.95);
+        }
+        
+        .score-label {
+            flex: 0 0 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: black;
+            color: #fff;
+            background: #c41e3a;
+            border-radius: 8px;
+            padding: 5px;
+            min-width: 50px;
+        }
+        
+        .score-name {
+            flex: 1;
+            text-align: left;
+            font-size: 18px;
+            font-weight: bold;
+            margin-left: 16px;
+        }
+        
+        .score-display {
+            flex: 0 0 50px;
+            text-align: right;
+            font-size: 32px;
+            font-weight: black;
+            color: #c41e3a;
+            margin-right: 12px;
+        }
+        
+        .player-header {
+            background: #c41e3a;
+            color: white;
+            text-align: center;
+            font-size: 48px;
+            font-weight: black;
+            padding: 20px;
+            letter-spacing: 3px;
+            border-bottom: 4px solid #8B0000;
+        }
+        
+        .player-header input {
+            background: transparent;
+            border: none;
+            color: white;
+            text-align: center;
+            font-size: 48px;
+            font-weight: black;
+            width: 100%;
+            outline: none;
+        }
+        
+        .scores-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            justify-content: space-around;
+        }
+        
+        .total-section {
+            background: black;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-top: 3px solid #5e3716;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .total-label {
+            flex: 1;
+        }
+        
+        .total-value {
+            flex: 1;
+            font-size: 48px;
+            color: #c41e3a;
+            font-weight: black;
+        }
+        
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            gap: 40px;
+        }
+        
+        .beurt-display {
+            text-align: center;
+        }
+        
+        .beurt-label {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+        
+        .beurt-number {
+            font-size: 120px;
+            font-weight: black;
+            color: white;
+            line-height: 1;
+        }
+        
+        .beurt-info {
+            font-size: 18px;
+            color: #ffd700;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .scoring-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+        
+        .scoring-button {
+            background: white;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            transition: all 0.2s;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .scoring-button:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+        
+        .scoring-button:active {
+            transform: scale(0.95);
+        }
+        
+        .scoring-button-label {
+            font-size: 12px;
+            color: #c41e3a;
+            font-weight: bold;
+        }
+        
+        .center-buttons {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .action-button {
+            background: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .action-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        
+        .action-button:active {
+            transform: scale(0.95);
+        }
+        
+        .next-button {
+            color: #1a4d2e;
+        }
+        
+        .reset-button {
+            color: #c41e3a;
+        }
+        
+        .footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script>
+        const { useState } = React;
+
+        function BiljartScorebord() {
+            const [player1, setPlayer1] = useState("SPELER 1");
+            const [player2, setPlayer2] = useState("SPELER 2");
+            const [beurt, setBeurt] = useState(1);
+            const [isFullscreen, setIsFullscreen] = useState(false);
+
+            const scoreTypes = [
+                { name: "DIRECT", points: 1 },
+                { name: "1 BAND", points: 2 },
+                { name: "2 BAND", points: 3 },
+                { name: "3 BAND", points: 4 },
+                { name: "LOS BAND", points: 5 },
+            ];
+
+            const [scores1, setScores1] = useState([0, 0, 0, 0, 0]);
+            const [scores2, setScores2] = useState([0, 0, 0, 0, 0]);
+
+            const total1 = scores1.reduce((a, b) => a + b, 0);
+            const total2 = scores2.reduce((a, b) => a + b, 0);
+
+            const addPoint = (index) => {
+                const points = scoreTypes[index].points;
+
+                if (beurt === 1) {
+                    const updated = [...scores1];
+                    updated[index] += points;
+                    setScores1(updated);
+                    setBeurt(2);
+                } else {
+                    const updated = [...scores2];
+                    updated[index] += points;
+                    setScores2(updated);
+                    setBeurt(1);
+                }
+            };
+
+            const resetGame = () => {
+                setScores1([0, 0, 0, 0, 0]);
+                setScores2([0, 0, 0, 0, 0]);
+                setBeurt(1);
+            };
+
+            const toggleFullscreen = () => {
+                const elem = document.documentElement;
+                if (!isFullscreen) {
+                    if (elem.requestFullscreen) {
+                        elem.requestFullscreen();
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                }
+                setIsFullscreen(!isFullscreen);
+            };
+
+            const renderPanel = (player, setPlayer, scores, total, isCurrent) => (
+                <div className="player-panel">
+                    <div className="player-header">
+                        <input
+                            value={player}
+                            onChange={(e) => setPlayer(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="scores-container">
+                        {scoreTypes.map((item, index) => (
+                            <button
+                                key={index}
+                                onClick={() => addPoint(index)}
+                                className="score-button"
+                            >
+                                <div className="score-label">{item.points}</div>
+                                <div className="score-name">{item.name}</div>
+                                <div className="billiard-balls">
+                                    {[1, 2, 3, 4, 5].map((ball) => (
+                                        <div key={ball} className="ball"></div>
+                                    ))}
+                                </div>
+                                <div className="score-display">{scores[index]}</div>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="total-section">
+                        <div className="total-label">TOTAAL</div>
+                        <div className="total-value">{total}</div>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="scoreboard-container">
+                    {renderPanel(player1, setPlayer1, scores1, total1, beurt === 1)}
+
+                    <div className="center-panel">
+                        <button className="fullscreen-btn" onClick={toggleFullscreen}>
+                            ⛶ FULLSCREEN
+                        </button>
+
+                        <div className="center-content">
+                            <div style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: '20px', marginBottom: '10px' }}>
+                                    <span style={{ color: '#c41e3a', fontWeight: 'bold' }}>●</span>
+                                    <span style={{ color: 'white', fontWeight: 'bold', marginLeft: '10px' }}>●</span>
+                                </div>
+                                <div style={{ fontSize: '32px', fontWeight: 'black', fontStyle: 'italic', letterSpacing: '3px' }}>
+                                    Biljartclub
+                                </div>
+                            </div>
+
+                            <div className="beurt-display">
+                                <div className="beurt-label">BEURT</div>
+                                <div className="beurt-number">{beurt}</div>
+                                <div className="beurt-info">VAN 20</div>
+                                <div className="beurt-info" style={{ marginTop: '20px' }}>
+                                    BEURT: {beurt === 1 ? player1 : player2}
+                                </div>
+                            </div>
+
+                            <div className="scoring-buttons">
+                                {scoreTypes.map((item, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => addPoint(index)}
+                                        className="scoring-button"
+                                    >
+                                        <div>{index + 1}</div>
+                                        <div className="scoring-button-label">{item.points} PUNT{item.points > 1 ? 'EN' : ''}</div>
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="center-buttons">
+                                <button className="action-button next-button" onClick={() => setBeurt(beurt === 1 ? 2 : 1)}>
+                                    ⟳ VOLGENDE BEURT
+                                </button>
+                                <button className="action-button reset-button" onClick={resetGame}>
+                                    ↻ RESET
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="footer">
+                            KIES EEN PUNTENWAARDE EN KLIK OP HET SCOREVELD OM PUNTEN TOE TE KENNEN
+                        </div>
+                    </div>
+
+                    {renderPanel(player2, setPlayer2, scores2, total2, beurt === 2)}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<BiljartScorebord />, document.getElementById('root'));
+    </script>
+</body>
+</html>
